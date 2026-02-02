@@ -1,0 +1,8 @@
+NO,Tanaman Pangan di Madura,pH Tanah,N (Nitrogen),P (Phospate),K (Kalium),C - Organik (%),Kedalaman Efektif (cm),Jenis Tanah,Curah Hujan (mm/bln),Rata-Rata Temperatur (C),Penyinaran matahari
+1,Padi Sawah,"5,5 - 6,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",25-50,aluvial dan vulkanik,200,22-30,6-8 jam/hari
+2,Jagung ,"5,5 - 6,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",25-50,aluvial dan vulkanik,150,22-30,minimal 6 jam-hari
+3,Kedelai ,"6 - 7,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",25-50,aluvial dan vulkanik,150,20-30,12 jam/hari
+4,Ubi kayu ,"6 - 7,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",>90,aluvial dan vulkanik,150,20-30,6-8 jam/hari
+5,Ubi jalar ,"6 - 7,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",50-90,aluvial dan vulkanik,150,20-30,11-12 jam/hari
+6,Kacang tanah ,"6 - 7,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",25-50,aluvial dan vulkanik,150,20-30,10 jam/hari
+7,Kacang hijau ,"6 - 7,5",30 ppm,30-50 ppm,35-120 ppm,"2,5%-3,5%",25-50,aluvial dan vulkanik,150,20-30,10 jam/hari
