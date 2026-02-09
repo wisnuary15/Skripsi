@@ -1,4 +1,4 @@
-﻿import streamlit as st
+import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
@@ -16,327 +16,390 @@ from sklearn.metrics.pairwise import euclidean_distances
 # Konfigurasi halaman
 st.set_page_config(
     page_title="Sistem Zonasi Agroekologi Pamekasan",
-    page_icon="🗺️",
+    page_icon="�",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# CSS untuk styling custom - Modern SaaS Design
+# Konfigurasi Plotly Dark Theme
+import plotly.io as pio
+pio.templates.default = "plotly_dark"
+
+# CSS untuk styling custom - Dark Theme
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
     
-    /* Global Styles */
+    /* Global Styles - Dark Theme */
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        background: #f8fafc;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #0d1117;
+        color: #c9d1d9;
     }
     
     /* Hide Streamlit branding */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
+    header {visibility: hidden;}
     
     /* Main Container */
     .main .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-        max-width: 1400px;
+        padding: 2rem 3rem;
+        max-width: 1600px;
+        background: #0d1117;
     }
     
-    /* Modern Header with Gradient */
+    /* Modern Header - Dark Theme Gradient */
     .main-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-        color: white;
-        padding: 3rem 2.5rem;
-        border-radius: 24px;
-        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
-        margin-bottom: 2.5rem;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .main-header::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -10%;
-        width: 500px;
-        height: 500px;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-        border-radius: 50%;
+        background: linear-gradient(135deg, #1a2332 0%, #2d3b4e 50%, #3a4d63 100%);
+        color: #e6edf3;
+        padding: 2.5rem 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255,255,255,0.08);
     }
     
     .main-title {
-        font-size: 2.75rem;
-        font-weight: 800;
+        font-size: 2rem;
+        font-weight: 700;
         margin: 0;
-        letter-spacing: -1px;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        position: relative;
-        z-index: 1;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+        color: #e6edf3;
     }
     
     .main-subtitle {
-        font-size: 1.1rem;
-        opacity: 0.95;
-        margin-top: 0.75rem;
-        font-weight: 500;
-        position: relative;
-        z-index: 1;
+        font-size: 0.95rem;
+        opacity: 0.9;
+        margin-top: 0.5rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: rgba(201,209,217,0.8);
     }
     
     /* Section Headers */
     .section-header {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #1e293b;
-        margin: 2.5rem 0 1.5rem 0;
-        padding-bottom: 0;
-        border-bottom: none;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #e6edf3;
+        margin: 2rem 0 1.25rem 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #30363d;
     }
     
-    .section-header::before {
-        content: '';
-        width: 4px;
-        height: 28px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 4px;
-    }
-    
-    /* Info Box - Modern Card Style */
+    /* Info Box - Dark Theme */
     .info-box {
-        background: white;
-        border: 1px solid #e2e8f0;
-        padding: 1.75rem;
-        border-radius: 16px;
-        margin: 1.5rem 0;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .info-box::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #161b22;
+        border-left: 3px solid #58a6ff;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 1.25rem 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        border: 1px solid #30363d;
     }
     
     .info-box h4 {
-        color: #1e293b;
-        font-weight: 700;
+        color: #e6edf3;
+        font-weight: 600;
         font-size: 1rem;
+        margin-bottom: 0.5rem;
     }
     
     .info-box p {
-        color: #475569;
+        color: #8b949e;
         line-height: 1.6;
+        margin: 0.5rem 0;
+        font-size: 0.9rem;
     }
     
     /* Metric Cards */
     .metric-box {
-        background: white;
-        padding: 1.75rem;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        cursor: pointer;
+        background: #161b22;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #30363d;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        transition: all 0.2s ease;
     }
     
     .metric-box:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.15);
-        border-color: #667eea;
+        border-color: #58a6ff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
     
     /* Zona Badges */
     .zona-badge {
         display: inline-block;
-        padding: 0.5rem 1rem;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 0.875rem;
+        padding: 0.4rem 0.875rem;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.85rem;
         margin: 0.25rem;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        transition: transform 0.2s;
+        background: #161b22;
+        border: 1px solid #30363d;
+        color: #c9d1d9;
+        transition: all 0.2s;
     }
     
     .zona-badge:hover {
-        transform: scale(1.05);
+        border-color: #58a6ff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.4);
     }
     
     /* Footer */
     .footer {
-        margin-top: 4rem;
-        padding: 2.5rem;
-        background: white;
-        border-top: 1px solid #e2e8f0;
-        border-radius: 16px;
+        margin-top: 3rem;
+        padding: 2rem;
+        background: #161b22;
+        border-top: 1px solid #30363d;
+        border-radius: 8px;
         text-align: center;
-        color: #718096;
-        font-size: 0.9rem;
+        color: #8b949e;
+        font-size: 0.85rem;
     }
     
     div[data-testid="stExpander"] {
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border: 1px solid #30363d;
+        border-radius: 6px;
         margin: 0.5rem 0;
+        background: #161b22;
     }
     
     /* Streamlit Components Styling */
     .stButton > button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #238636;
         color: white;
         border: none;
-        border-radius: 12px;
-        padding: 0.75rem 2rem;
-        font-weight: 600;
-        font-size: 1rem;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        transition: all 0.3s;
+        border-radius: 6px;
+        padding: 0.625rem 1.5rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        transition: all 0.2s;
     }
     
     .stButton > button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        background: #2ea043;
+        box-shadow: 0 4px 12px rgba(35,134,54,0.4);
     }
     
     /* Tabs Styling */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 0.5rem;
-        background: white;
-        padding: 0.5rem;
-        border-radius: 12px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        gap: 0.25rem;
+        background: #161b22;
+        padding: 0.375rem;
+        border-radius: 6px;
+        border: 1px solid #30363d;
     }
     
     .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
-        padding: 0.75rem 1.5rem;
-        font-weight: 600;
-        color: #64748b;
+        border-radius: 4px;
+        padding: 0.625rem 1.25rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: #8b949e;
         border: none;
         background: transparent;
-        transition: all 0.3s;
+        transition: all 0.2s;
     }
     
     .stTabs [data-baseweb="tab"]:hover {
-        background: #f1f5f9;
-        color: #667eea;
+        background: #21262d;
+        color: #c9d1d9;
     }
     
     .stTabs [aria-selected="true"] {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #238636;
         color: white !important;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
     }
     
     /* Metrics Styling */
     [data-testid="stMetricValue"] {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #1e293b;
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: #e6edf3;
     }
     
     [data-testid="stMetricLabel"] {
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: #64748b;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #8b949e;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.3px;
     }
     
     [data-testid="stMetricDelta"] {
-        font-size: 0.875rem;
+        font-size: 0.8rem;
         font-weight: 500;
     }
     
     /* Sidebar Styling */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        background: #0d1117;
+        padding-top: 1.5rem;
+        border-right: 1px solid #21262d;
     }
     
     [data-testid="stSidebar"] .stRadio > label {
-        color: white;
-        font-weight: 600;
-        font-size: 1rem;
+        display: none;
     }
     
     [data-testid="stSidebar"] [data-baseweb="radio"] {
         gap: 0.5rem;
+        padding: 0;
+    }
+    
+    /* Hide radio button circles */
+    [data-testid="stSidebar"] [data-baseweb="radio"] input[type="radio"] {
+        display: none;
     }
     
     [data-testid="stSidebar"] [data-baseweb="radio"] > div {
-        background: rgba(255,255,255,0.05);
-        padding: 0.75rem 1rem;
-        border-radius: 10px;
-        transition: all 0.3s;
-        margin-bottom: 0.5rem;
+        background: transparent;
+        padding: 0.875rem 1.125rem;
+        border-radius: 8px;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 0.375rem;
+        border: 1px solid transparent;
+        color: #8b949e;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
     }
     
     [data-testid="stSidebar"] [data-baseweb="radio"] > div:hover {
-        background: rgba(255,255,255,0.1);
-        transform: translateX(4px);
+        background: #161b22;
+        border-color: #30363d;
+        color: #e6edf3;
+        transform: translateX(2px);
     }
     
     [data-testid="stSidebar"] [data-baseweb="radio"] [aria-checked="true"] {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+        border-color: #238636;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(35, 134, 54, 0.3);
+        transform: scale(1.02);
+    }
+    
+    [data-testid="stSidebar"] [data-baseweb="radio"] [aria-checked="true"]:hover {
+        background: linear-gradient(135deg, #2ea043 0%, #238636 100%);
+        transform: scale(1.02) translateX(2px);
     }
     
     /* Expander Styling */
     .streamlit-expanderHeader {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        font-weight: 600;
-        color: #1e293b;
-        transition: all 0.3s;
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 6px;
+        font-weight: 500;
+        color: #c9d1d9;
+        transition: all 0.2s;
     }
     
     .streamlit-expanderHeader:hover {
-        border-color: #667eea;
-        background: #f8fafc;
+        border-color: #58a6ff;
+        background: #21262d;
     }
     
     /* Dataframe Styling */
     .stDataFrame {
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
+        border: 1px solid #30363d;
+        border-radius: 6px;
         overflow: hidden;
+        background: #161b22;
     }
     
     /* Selectbox Styling */
     .stSelectbox > div > div {
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        transition: all 0.3s;
+        border-radius: 6px;
+        border: 1px solid #30363d;
+        background: #161b22;
+        color: #c9d1d9;
+        transition: all 0.2s;
     }
     
     .stSelectbox > div > div:hover {
-        border-color: #667eea;
+        border-color: #58a6ff;
     }
     
     /* Card Container */
     .card {
-        background: white;
-        padding: 1.5rem;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        margin-bottom: 1.5rem;
-        transition: all 0.3s;
+        background: #161b22;
+        padding: 1.25rem;
+        border-radius: 8px;
+        border: 1px solid #30363d;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        margin-bottom: 1.25rem;
+        transition: all 0.2s;
     }
     
     .card:hover {
-        box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        border-color: #58a6ff;
+    }
+    
+    /* Additional Dark Theme Overrides */
+    .stMarkdown, .stText {
+        color: #c9d1d9;
+    }
+    
+    /* Input fields */
+    input, textarea, select {
+        background: #0d1117 !important;
+        color: #c9d1d9 !important;
+        border-color: #30363d !important;
+    }
+    
+    /* Code blocks */
+    code {
+        background: #161b22;
+        color: #79c0ff;
+        padding: 0.2em 0.4em;
+        border-radius: 3px;
+    }
+    
+    /* Alert/Message Boxes */
+    .stAlert {
+        background: #161b22 !important;
+        border: 1px solid #30363d !important;
+        color: #c9d1d9 !important;
+    }
+    
+    [data-baseweb="notification"] {
+        background: #161b22 !important;
+        border: 1px solid #30363d !important;
+    }
+    
+    [data-baseweb="notification"] > div {
+        color: #c9d1d9 !important;
+    }
+    
+    /* Success box */
+    .stSuccess, [data-baseweb="notification"][kind="success"] {
+        background: #1c3d2b !important;
+        border-color: #238636 !important;
+    }
+    
+    /* Info box */
+    .stInfo, [data-baseweb="notification"][kind="info"] {
+        background: #1a2734 !important;
+        border-color: #58a6ff !important;
+    }
+    
+    /* Warning box */
+    .stWarning, [data-baseweb="notification"][kind="warning"] {
+        background: #3d3420 !important;
+        border-color: #ffc107 !important;
+    }
+    
+    /* Error box */
+    .stError, [data-baseweb="notification"][kind="error"] {
+        background: #3d1f1f !important;
+        border-color: #e53e3e !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -413,7 +476,7 @@ def cek_kesesuaian_tanaman(zona_char, tanaman_row):
     
     # 3. Cek C-Organik (bobot 15)
     max_skor += 15
-    C_zona = zona_char.get('c_org_mean', 0)
+    C_zona = zona_char['c_org_mean']
     C_range = tanaman_row['C - Organik (%)'].replace('%', '').replace(',', '.').split('-')
     C_min = float(C_range[0].strip())
     C_max = float(C_range[1].strip())
@@ -471,6 +534,7 @@ def create_zona_profiles(df_hasil):
         ch_mean = cluster_data['Curah_Hujan_mm_per_bulan'].mean()
         pH_mean = cluster_data['pH'].mean()
         n_mean = cluster_data['N_ppm'].mean()
+        c_org_mean = cluster_data['C_Organik_persen'].mean()
         temp_mean = cluster_data['Temp_C'].mean()
         elevasi_mean = cluster_data['Elevasi_m'].mean()
         
@@ -527,6 +591,7 @@ def create_zona_profiles(df_hasil):
             'ch_tahunan': ch_tahunan,
             'pH_mean': pH_mean,
             'n_mean': n_mean,
+            'c_org_mean': c_org_mean,
             'temp_mean': temp_mean,
             'elevasi_mean': elevasi_mean
         }
@@ -542,22 +607,20 @@ def prediksi_zona_baru(model, scaler, pH, c_organik, n, p, k, curah_hujan, temp,
         # Normalisasi
         input_scaled = scaler.transform(input_data)
         
-        # Prediksi menggunakan approximate_predict
-        zona, strength = hdbscan.approximate_predict(model, input_scaled)
-        
-        zona_id = int(zona[0])
-        zona_label = 'Noise' if zona_id == -1 else f'Zona {zona_id + 1}'
-        prediction_strength = float(strength[0])
-        
-        return zona_id, zona_label, prediction_strength
+        # Coba gunakan approximate_predict jika model mendukung
+        if hasattr(model, 'prediction_data_') and model.prediction_data_ is not None:
+            zona, strength = hdbscan.approximate_predict(model, input_scaled)
+            zona_id = int(zona[0])
+            zona_label = 'Noise' if zona_id == -1 else f'Zona {zona_id + 1}'
+            prediction_strength = float(strength[0])
+            return zona_id, zona_label, prediction_strength
+        else:
+            # Model tidak punya prediction_data, gunakan k-NN
+            raise AttributeError("Model tidak memiliki prediction_data_")
     
     except Exception as e:
-        # Jika approximate_predict gagal, gunakan metode alternatif
-        st.error(f"Error saat prediksi: {str(e)}")
-        # Gunakan clustering label terdekat berdasarkan jarak
+        # Gunakan metode k-NN sebagai fallback
         try:
-            from sklearn.metrics.pairwise import euclidean_distances
-            
             # Load data training
             df_hasil = pd.read_csv('Hasil_Zonasi_Agroekologi_Pamekasan.csv')
             fitur_cols = ['pH', 'C_Organik_persen', 'N_ppm', 'P_ppm', 'K_ppm',
@@ -566,23 +629,48 @@ def prediksi_zona_baru(model, scaler, pH, c_organik, n, p, k, curah_hujan, temp,
             X_train = df_hasil[fitur_cols].values
             X_train_scaled = scaler.transform(X_train)
             
-            # Hitung jarak ke semua titik training
+            # Hitung jarak euclidean ke semua titik training
             distances = euclidean_distances(input_scaled, X_train_scaled)[0]
             
-            # Ambil zona dari 5 tetangga terdekat
-            nearest_indices = np.argsort(distances)[:5]
+            # Ambil 10 tetangga terdekat (bukan 5)
+            k = 10
+            nearest_indices = np.argsort(distances)[:k]
             nearest_zones = df_hasil.iloc[nearest_indices]['cluster'].values
+            nearest_distances = distances[nearest_indices]
             
-            # Zona yang paling sering muncul
-            from scipy.stats import mode
-            zona_id = int(mode(nearest_zones, keepdims=False)[0])
-            zona_label = 'Noise' if zona_id == -1 else f'Zona {zona_id + 1}'
-            
-            # Strength berdasarkan konsistensi tetangga
-            prediction_strength = float(np.sum(nearest_zones == zona_id) / 5.0)
+            # Filter hanya zona yang bukan noise (-1)
+            valid_mask = nearest_zones != -1
+            if np.sum(valid_mask) > 0:
+                valid_zones = nearest_zones[valid_mask]
+                valid_distances = nearest_distances[valid_mask]
+                
+                # Weighted voting berdasarkan inverse distance
+                weights = 1 / (valid_distances + 1e-10)  # Tambah epsilon untuk avoid division by zero
+                
+                # Hitung weighted vote untuk setiap zona
+                unique_zones = np.unique(valid_zones)
+                zone_scores = {}
+                for zone in unique_zones:
+                    zone_mask = valid_zones == zone
+                    zone_scores[zone] = np.sum(weights[zone_mask])
+                
+                # Pilih zona dengan skor tertinggi
+                zona_id = int(max(zone_scores.items(), key=lambda x: x[1])[0])
+                zona_label = f'Zona {zona_id + 1}'
+                
+                # Strength: proporsi weighted vote untuk zona terpilih
+                total_weight = np.sum(weights)
+                prediction_strength = float(zone_scores[zona_id] / total_weight)
+            else:
+                # Semua tetangga adalah noise
+                zona_id = -1
+                zona_label = 'Noise'
+                prediction_strength = float(np.sum(nearest_zones == -1) / k)
             
             return zona_id, zona_label, prediction_strength
+            
         except Exception as e2:
+            st.error(f"Error saat prediksi: {str(e)}")
             st.error(f"Fallback prediction juga gagal: {str(e2)}")
             return -1, 'Error', 0.0
 
@@ -595,55 +683,54 @@ try:
     # Header dengan styling custom
     st.markdown("""
     <div class="main-header">
-        <div class="main-title">🗺️ Sistem Zonasi Agroekologi Pamekasan</div>
-        <div class="main-subtitle">Platform analisis cerdas menggunakan HDBSCAN Clustering untuk zonasi agroekologi berbasis data tanah dan iklim multi-temporal (2014-2024)</div>
+        <div class="main-title">Sistem Zonasi Agroekologi Pamekasan</div>
+        <div class="main-subtitle">Platform analisis zonasi agroekologi menggunakan HDBSCAN Clustering berbasis data multi-temporal tanah, iklim, dan topografi periode 2014-2024</div>
     </div>
     """, unsafe_allow_html=True)
     
     # Sidebar
     st.sidebar.markdown("""
-    <div style='text-align: center; padding: 1.5rem 0; margin-bottom: 1.5rem;'>
-        <div style='font-size: 3rem; margin-bottom: 0.5rem;'>🗺️</div>
-        <h2 style='color: white; margin: 0; font-size: 1.25rem; font-weight: 700;'>Zonasi Agroekologi</h2>
-        <p style='color: rgba(255,255,255,0.7); margin: 0.25rem 0 0 0; font-size: 0.875rem;'>Kabupaten Pamekasan</p>
+    <div style='text-align: center; padding: 0 0 1.75rem 0; margin-bottom: 1.25rem; border-bottom: 1px solid #21262d;'>
+        <h2 style='color: #e6edf3; margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em;'>Zonasi Agroekologi</h2>
+        <p style='color: #6e7681; margin: 0.5rem 0 0 0; font-size: 0.85rem; font-weight: 500;'>Kabupaten Pamekasan</p>
     </div>
     """, unsafe_allow_html=True)
     
     menu = st.sidebar.radio(
         "Menu Navigasi",
-        ["🏠 Beranda", "🗺️ Peta Zona", "📊 Analisis", "📈 Statistik", "� Rekomendasi Tanaman", "�🎯 Prediksi"],
+        ["Beranda", "Peta Zona", "Analisis Zona", "Statistik", "Rekomendasi Tanaman", "Prediksi Zona", "Upload Data GEE"],
         label_visibility="collapsed"
     )
     
-    st.sidebar.markdown("<div style='margin: 2rem 0;'></div>", unsafe_allow_html=True)
+    st.sidebar.markdown("<div style='margin: 1.75rem 0;'></div>", unsafe_allow_html=True)
     st.sidebar.markdown("""
-    <div style='background: rgba(255,255,255,0.1); 
-                padding: 1.25rem; border-radius: 12px; color: white;
-                backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);'>
-        <h4 style='margin: 0 0 1rem 0; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9;'>📊 Ringkasan Data</h4>
-        <div style='margin: 0.75rem 0;'>
-            <div style='font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem;'>{}</div>
-            <div style='font-size: 0.875rem; opacity: 0.8;'>Total Desa</div>
+    <div style='background: #161b22; 
+                padding: 1.25rem; border-radius: 10px; color: #c9d1d9;
+                border: 1px solid #21262d; box-shadow: 0 1px 3px rgba(0,0,0,0.3);'>
+        <h4 style='margin: 0 0 1rem 0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #6e7681;'>Ringkasan Data</h4>
+        <div style='margin: 0.625rem 0;'>
+            <div style='font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem; color: #58a6ff;'>{}</div>
+            <div style='font-size: 0.8rem; opacity: 0.75; color: #8b949e;'>Total Desa</div>
         </div>
-        <div style='margin: 0.75rem 0;'>
-            <div style='font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem;'>{}</div>
-            <div style='font-size: 0.875rem; opacity: 0.8;'>Zona Agroekologi</div>
+        <div style='margin: 0.625rem 0;'>
+            <div style='font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem; color: #58a6ff;'>{}</div>
+            <div style='font-size: 0.8rem; opacity: 0.75; color: #8b949e;'>Zona Agroekologi</div>
         </div>
-        <div style='margin: 0.75rem 0 0 0;'>
-            <div style='font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem;'>2014-2024</div>
-            <div style='font-size: 0.875rem; opacity: 0.8;'>Periode Data</div>
+        <div style='margin: 0.625rem 0 0 0;'>
+            <div style='font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem; color: #58a6ff;'>2014-2024</div>
+            <div style='font-size: 0.8rem; opacity: 0.75; color: #8b949e;'>Periode Data</div>
         </div>
     </div>
     """.format(len(df_hasil), best_params['jumlah_zona']), unsafe_allow_html=True)
     
-    st.sidebar.markdown("<div style='margin: 2rem 0;'></div>", unsafe_allow_html=True)
+    st.sidebar.markdown("<div style='margin: 1.75rem 0;'></div>", unsafe_allow_html=True)
     st.sidebar.markdown("""
-    <div style='background: rgba(255,255,255,0.05); padding: 1.25rem; border-radius: 12px; 
-                border: 1px solid rgba(255,255,255,0.1);'>
-        <h4 style='color: white; margin: 0 0 0.75rem 0; font-size: 0.875rem; font-weight: 700; 
-                   text-transform: uppercase; letter-spacing: 1px;'>ℹ️ Tentang</h4>
-        <p style='color: rgba(255,255,255,0.8); margin: 0; font-size: 0.875rem; line-height: 1.6;'>
-            Platform analisis menggunakan algoritma <strong>HDBSCAN</strong> untuk mengidentifikasi 
+    <div style='background: #161b22; padding: 1.25rem; border-radius: 10px; 
+                border: 1px solid #21262d; box-shadow: 0 1px 3px rgba(0,0,0,0.3);'>
+        <h4 style='color: #6e7681; margin: 0 0 0.75rem 0; font-size: 0.7rem; font-weight: 700; 
+                   text-transform: uppercase; letter-spacing: 1px;'>Tentang</h4>
+        <p style='color: #8b949e; margin: 0; font-size: 0.85rem; line-height: 1.6;'>
+            Platform analisis menggunakan algoritma <strong style='color: #58a6ff;'>HDBSCAN</strong> untuk mengidentifikasi 
             zona agroekologi berdasarkan 9 parameter tanah, iklim, dan topografi.
         </p>
     </div>
@@ -651,12 +738,13 @@ try:
     
     # Map menu ke halaman
     menu_map = {
-        "🏠 Beranda": "Dashboard",
-        "🗺️ Peta Zona": "Peta Zona",
-        "📊 Analisis": "Analisis Zona",
-        "📈 Statistik": "Statistik",
-        "� Rekomendasi Tanaman": "Rekomendasi Tanaman",
-        "�🎯 Prediksi": "Prediksi Zona Baru"
+        "Beranda": "Dashboard",
+        "Peta Zona": "Peta Zona",
+        "Analisis Zona": "Analisis Zona",
+        "Statistik": "Statistik",
+        "Rekomendasi Tanaman": "Rekomendasi Tanaman",
+        "Prediksi Zona": "Prediksi Zona Baru",
+        "Upload Data GEE": "Upload Data GEE"
     }
     
     menu = menu_map[menu]
@@ -683,8 +771,8 @@ try:
                 st.markdown(f"""
                 <div class="metric-box">
                     <div style="font-size: 2rem; margin-bottom: 0.5rem;">{icon}</div>
-                    <div style="font-size: 2rem; font-weight: 700; color: #2d3748;">{value}</div>
-                    <div style="font-size: 0.9rem; color: #718096; margin-top: 0.3rem;">{label}</div>
+                    <div style="font-size: 2rem; font-weight: 700; color: #e6edf3;">{value}</div>
+                    <div style="font-size: 0.9rem; color: #8b949e; margin-top: 0.3rem;">{label}</div>
                 </div>
                 """, unsafe_allow_html=True)
         
@@ -710,7 +798,7 @@ try:
                 plot_bgcolor='rgba(0,0,0,0)',
                 paper_bgcolor='rgba(0,0,0,0)',
                 xaxis=dict(showgrid=False),
-                yaxis=dict(showgrid=True, gridcolor='rgba(0,0,0,0.05)')
+                yaxis=dict(showgrid=True, gridcolor='rgba(255,255,255,0.1)')
             )
             st.plotly_chart(fig, use_container_width=True)
         
@@ -778,10 +866,10 @@ try:
         for col, (name, score, desc, eval_func) in zip([col1, col2, col3], metrics_eval):
             with col:
                 st.markdown(f"""
-                <div style='background: white; padding: 1.5rem; border-radius: 10px; 
-                            border: 1px solid #e2e8f0; height: 180px;'>
-                    <h4 style='margin: 0 0 0.5rem 0; color: #2d3748;'>{name}</h4>
-                    <p style='font-size: 0.85rem; color: #718096; margin-bottom: 1rem;'>{desc}</p>
+                <div style='background: #161b22; padding: 1.5rem; border-radius: 10px; 
+                            border: 1px solid #30363d; height: 180px;'>
+                    <h4 style='margin: 0 0 0.5rem 0; color: #e6edf3;'>{name}</h4>
+                    <p style='font-size: 0.85rem; color: #8b949e; margin-bottom: 1rem;'>{desc}</p>
                 """, unsafe_allow_html=True)
                 
                 if score:
@@ -870,20 +958,35 @@ try:
                 else:
                     df_map.loc[idx, 'Temp_Kat'] = "hangat"
         
-        # Filter zona
+        # Filter zona dan pencarian desa
         zona_options = ['Semua Zona'] + sorted(df_map['zona_agroekologi'].unique().tolist())
+        desa_options = ['Semua Desa'] + sorted(df_map['desa'].unique().tolist())
         
-        col1, col2 = st.columns([3, 1])
+        col1, col2, col3 = st.columns([2, 2, 1])
         with col1:
             selected_zona = st.selectbox("Filter berdasarkan zona:", zona_options)
         with col2:
+            selected_desa = st.selectbox("🔍 Cari desa:", desa_options, help="Ketik nama desa untuk mencari")
+        with col3:
             st.markdown("<br>", unsafe_allow_html=True)
             show_noise = st.checkbox("Tampilkan Outlier", value=True)
         
+        # Terapkan filter zona
         if selected_zona != 'Semua Zona':
             df_map_filtered = df_map[df_map['zona_agroekologi'] == selected_zona]
         else:
             df_map_filtered = df_map
+        
+        # Terapkan filter desa
+        if selected_desa != 'Semua Desa':
+            df_map_filtered = df_map_filtered[df_map_filtered['desa'] == selected_desa]
+            # Jika ada desa spesifik, tampilkan info detail
+            if len(df_map_filtered) > 0:
+                desa_info = df_map_filtered.iloc[0]
+                st.info(f"**{desa_info['desa']}**, Kec. {desa_info['kecamatan']} — {desa_info['zona_agroekologi']} | "
+                       f"pH: {desa_info['pH']:.2f}, N: {desa_info['N_ppm']:.0f} ppm, "
+                       f"CH: {desa_info['Curah_Hujan_mm_per_bulan']:.1f} mm/bln, "
+                       f"Elevasi: {desa_info['Elevasi_m']:.0f} mdpl")
         
         if not show_noise:
             df_map_filtered = df_map_filtered[df_map_filtered['cluster'] != -1]
@@ -918,7 +1021,9 @@ try:
         fig.update_layout(
             mapbox_style="open-street-map",
             margin=dict(l=0, r=0, t=0, b=0),
-            paper_bgcolor='rgba(0,0,0,0)'
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            font=dict(color='#c9d1d9')
         )
         
         st.plotly_chart(fig, use_container_width=True)
@@ -947,7 +1052,7 @@ try:
         # Download data
         csv = df_map_filtered.to_csv(index=False).encode('utf-8')
         st.download_button(
-            label="📥 Download Data CSV",
+            label="Download Data CSV",
             data=csv,
             file_name=f'zonasi_{selected_zona.lower().replace(" ", "_")}.csv',
             mime='text/csv',
@@ -957,10 +1062,57 @@ try:
     elif menu == "Analisis Zona":
         st.markdown('<h2 class="section-header">Perbandingan Karakteristik Antar Zona</h2>', unsafe_allow_html=True)
         
+        # Tambahkan pencarian desa
+        st.markdown("### 🔍 Analisis Desa Spesifik")
+        desa_list = ['Pilih untuk analisis desa spesifik'] + sorted(df_hasil['desa'].unique().tolist())
+        selected_desa_analisis = st.selectbox("Cari dan analisis desa tertentu:", desa_list, 
+                                              help="Pilih desa untuk melihat detail karakteristik")
+        
+        if selected_desa_analisis != 'Pilih untuk analisis desa spesifik':
+            desa_data = df_hasil[df_hasil['desa'] == selected_desa_analisis].iloc[0]
+            
+            st.markdown(f"#### Detail Desa: {desa_data['desa']}, Kec. {desa_data['kecamatan']}")
+            
+            col1, col2, col3, col4 = st.columns(4)
+            with col1:
+                st.metric("Zona", desa_data['zona_agroekologi'])
+            with col2:
+                st.metric("pH Tanah", f"{desa_data['pH']:.2f}")
+            with col3:
+                st.metric("Nitrogen", f"{desa_data['N_ppm']:.0f} ppm")
+            with col4:
+                st.metric("Elevasi", f"{desa_data['Elevasi_m']:.0f} mdpl")
+            
+            col1, col2, col3, col4 = st.columns(4)
+            with col1:
+                st.metric("Curah Hujan", f"{desa_data['Curah_Hujan_mm_per_bulan']:.1f} mm/bln")
+            with col2:
+                st.metric("Temperatur", f"{desa_data['Temp_C']:.1f}°C")
+            with col3:
+                st.metric("Fosfor (P)", f"{desa_data['P_ppm']:.0f} ppm")
+            with col4:
+                st.metric("Kalium (K)", f"{desa_data['K_ppm']:.0f} ppm")
+            
+            # Tambahkan perbandingan dengan zona
+            if desa_data['cluster'] != -1:
+                zona_id = desa_data['cluster']
+                zona_profile = zona_profiles[zona_id]
+                st.markdown(f"**Perbandingan dengan {zona_profile['zona']}:**")
+                col1, col2 = st.columns(2)
+                with col1:
+                    st.write(f"• pH desa: {desa_data['pH']:.2f} vs rata-rata zona: {zona_profile['pH_mean']:.2f}")
+                    st.write(f"• N desa: {desa_data['N_ppm']:.0f} ppm vs rata-rata zona: {zona_profile['n_mean']:.0f} ppm")
+                with col2:
+                    st.write(f"• CH desa: {desa_data['Curah_Hujan_mm_per_bulan']:.1f} mm/bln vs rata-rata zona: {zona_profile['ch_tahunan']/12:.1f} mm/bln")
+                    st.write(f"• Temp desa: {desa_data['Temp_C']:.1f}°C vs rata-rata zona: {zona_profile['temp_mean']:.1f}°C")
+            
+            st.markdown("<hr>", unsafe_allow_html=True)
+        
         # Filter data (tanpa noise)
         df_plot = df_hasil[df_hasil['cluster'] != -1].copy()
         
         # Pilih zona untuk perbandingan
+        st.markdown("### Perbandingan Antar Zona")
         st.markdown("Visualisasi distribusi dan perbandingan fitur-fitur agroekologi di setiap zona untuk memahami perbedaan karakteristiknya.")
         st.markdown("<br>", unsafe_allow_html=True)
         
@@ -977,7 +1129,7 @@ try:
         }
         
         # Box plot per fitur
-        tab1, tab2, tab3 = st.tabs(["📦 Distribusi Box Plot", "🎻 Violin Plot", "🎯 Profil Radar"])
+        tab1, tab2, tab3 = st.tabs(["Distribusi Box Plot", "Violin Plot", "Profil Radar"])
         
         with tab1:
             st.markdown("##### Pilih fitur untuk dibandingkan:")
@@ -1087,7 +1239,7 @@ try:
     elif menu == "Statistik":
         st.markdown('<h2 class="section-header">Analisis Statistik Detail</h2>', unsafe_allow_html=True)
         
-        tab1, tab2 = st.tabs(["📊 Distribusi Fitur", "🔗 Analisis Korelasi"])
+        tab1, tab2 = st.tabs(["Distribusi Fitur", "Analisis Korelasi"])
         
         with tab1:
             st.markdown("#### Distribusi Fitur per Zona")
@@ -1174,11 +1326,11 @@ try:
     
     # ==================== REKOMENDASI TANAMAN ====================
     elif menu == "Rekomendasi Tanaman":
-        st.markdown('<h2 class="section-header">🌾 Rekomendasi Komoditas Tanaman Pangan</h2>', unsafe_allow_html=True)
+        st.markdown('<h2 class="section-header">Rekomendasi Komoditas Tanaman Pangan</h2>', unsafe_allow_html=True)
         
         st.markdown("""
         <div class="info-box">
-            <h4 style='margin: 0 0 0.5rem 0;'>📋 Sumber Data</h4>
+            <h4 style='margin: 0 0 0.5rem 0;'>Sumber Data</h4>
             <p style='margin: 0; font-size: 0.95rem;'>
             Rekomendasi tanaman berdasarkan data syarat tumbuh tanaman pangan Madura dari <b>Dinas Pertanian Kabupaten Pamekasan</b>. 
             Sistem menghitung kesesuaian setiap tanaman dengan karakteristik zona menggunakan metode scoring multi-kriteria.
@@ -1190,11 +1342,57 @@ try:
         df_tanaman = load_tanaman_data()
         
         if df_tanaman is None:
-            st.error("⚠️ File tanaman_madura_kondisi_tumbuh.csv tidak ditemukan. Pastikan file ada di folder yang sama dengan aplikasi.")
-        else:
-            # Tampilkan data tanaman
-            with st.expander("📊 Lihat Data Syarat Tumbuh Tanaman Pangan Madura", expanded=False):
-                st.dataframe(df_tanaman, use_container_width=True, height=300)
+            st.error("File tanaman_madura_kondisi_tumbuh.csv tidak ditemukan. Pastikan file ada di folder yang sama dengan aplikasi.")
+            st.stop()
+        
+        # Tambahkan pencarian desa untuk rekomendasi
+        st.markdown("### 🔍 Rekomendasi untuk Desa Spesifik")
+        desa_rekomendasi = ['Pilih desa untuk rekomendasi'] + sorted(df_hasil['desa'].unique().tolist())
+        selected_desa_rek = st.selectbox("Cari desa:", desa_rekomendasi, 
+                                         help="Pilih desa untuk mendapatkan rekomendasi tanaman yang sesuai")
+        
+        if selected_desa_rek != 'Pilih desa untuk rekomendasi':
+            desa_rek_data = df_hasil[df_hasil['desa'] == selected_desa_rek].iloc[0]
+            
+            st.success(f"**{desa_rek_data['desa']}**, Kec. {desa_rek_data['kecamatan']} — {desa_rek_data['zona_agroekologi']}")
+            
+            if desa_rek_data['cluster'] != -1:
+                zona_id = desa_rek_data['cluster']
+                zona_char = zona_profiles[zona_id]
+                
+                # Hitung kesesuaian untuk desa ini
+                rekomendasi_desa = []
+                for _, tanaman in df_tanaman.iterrows():
+                    skor, keterangan = cek_kesesuaian_tanaman(zona_char, tanaman)
+                    rekomendasi_desa.append({
+                        'Tanaman': tanaman['Tanaman'],
+                        'Skor Kesesuaian': skor,
+                        'Status': 'Sangat Sesuai' if skor >= 80 else 'Sesuai' if skor >= 60 else 'Cukup Sesuai' if skor >= 40 else 'Kurang Sesuai',
+                        'Keterangan': ', '.join(keterangan)
+                    })
+                
+                df_rek_desa = pd.DataFrame(rekomendasi_desa).sort_values('Skor Kesesuaian', ascending=False)
+                
+                # Tampilkan top 3 rekomendasi
+                st.markdown("**Top 3 Tanaman yang Direkomendasikan:**")
+                for idx, row in df_rek_desa.head(3).iterrows():
+                    status_color = "🟢" if row['Skor Kesesuaian'] >= 80 else "🟡" if row['Skor Kesesuaian'] >= 60 else "🟠"
+                    st.markdown(f"{status_color} **{row['Tanaman']}** — Skor: {row['Skor Kesesuaian']:.1f}% ({row['Status']})")
+                    st.caption(row['Keterangan'])
+                
+                # Tabel lengkap
+                with st.expander("Lihat semua rekomendasi"):
+                    st.dataframe(df_rek_desa, use_container_width=True, hide_index=True)
+            else:
+                st.warning("Desa ini termasuk dalam kategori outlier. Rekomendasi mungkin kurang akurat. Konsultasikan dengan ahli pertanian setempat.")
+            
+            st.markdown("<hr>", unsafe_allow_html=True)
+        
+        st.markdown("### Rekomendasi per Zona Agroekologi")
+        
+        # Tampilkan data tanaman
+        with st.expander("Lihat Data Syarat Tumbuh Tanaman Pangan Madura", expanded=False):
+            st.dataframe(df_tanaman, use_container_width=True, height=300)
             
             st.markdown("<br>", unsafe_allow_html=True)
             
@@ -1268,7 +1466,7 @@ try:
                 tanaman_alternatif = df_evaluasi[(df_evaluasi['Skor'] >= 40) & (df_evaluasi['Skor'] < 60)]
                 
                 # Visualisasi skor
-                st.markdown("#### 📊 Skor Kesesuaian Tanaman")
+                st.markdown("#### Skor Kesesuaian Tanaman")
                 fig = px.bar(
                     df_evaluasi,
                     x='Skor',
@@ -1295,14 +1493,14 @@ try:
                         for idx, row in tanaman_prioritas.iterrows():
                             with st.container():
                                 st.markdown(f"""
-                                <div style='background: #d4edda; border-left: 4px solid #28a745; 
+                                <div style='background: #1c3d2b; border-left: 4px solid #238636; 
                                             padding: 1rem; margin: 0.5rem 0; border-radius: 6px;'>
-                                    <h4 style='margin: 0; color: #155724;'>
-                                        {row['Tanaman']} <span style='float: right; background: #28a745; 
+                                    <h4 style='margin: 0; color: #4caf50;'>
+                                        {row['Tanaman']} <span style='float: right; background: #238636; 
                                         color: white; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.9rem;'>
                                         {row['Skor']:.0f}%</span>
                                     </h4>
-                                    <p style='margin: 0.5rem 0 0 0; color: #155724; font-size: 0.9rem;'>
+                                    <p style='margin: 0.5rem 0 0 0; color: #4caf50; font-size: 0.9rem;'>
                                         ✓ {row['Keterangan']}
                                     </p>
                                 </div>
@@ -1316,14 +1514,14 @@ try:
                         for idx, row in tanaman_sesuai.iterrows():
                             with st.container():
                                 st.markdown(f"""
-                                <div style='background: #d1ecf1; border-left: 4px solid #17a2b8; 
+                                <div style='background: #1a2f3a; border-left: 4px solid #58a6ff; 
                                             padding: 1rem; margin: 0.5rem 0; border-radius: 6px;'>
-                                    <h4 style='margin: 0; color: #0c5460;'>
-                                        {row['Tanaman']} <span style='float: right; background: #17a2b8; 
-                                        color: white; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.9rem;'>
+                                    <h4 style='margin: 0; color: #58a6ff;'>
+                                        {row['Tanaman']} <span style='float: right; background: #58a6ff; 
+                                        color: #0d1117; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.9rem;'>
                                         {row['Skor']:.0f}%</span>
                                     </h4>
-                                    <p style='margin: 0.5rem 0 0 0; color: #0c5460; font-size: 0.9rem;'>
+                                    <p style='margin: 0.5rem 0 0 0; color: #58a6ff; font-size: 0.9rem;'>
                                         ℹ {row['Keterangan']}
                                     </p>
                                 </div>
@@ -1337,14 +1535,14 @@ try:
                         for idx, row in tanaman_alternatif.iterrows():
                             with st.container():
                                 st.markdown(f"""
-                                <div style='background: #fff3cd; border-left: 4px solid #ffc107; 
+                                <div style='background: #3d3420; border-left: 4px solid #ffc107; 
                                             padding: 1rem; margin: 0.5rem 0; border-radius: 6px;'>
-                                    <h4 style='margin: 0; color: #856404;'>
+                                    <h4 style='margin: 0; color: #ffc107;'>
                                         {row['Tanaman']} <span style='float: right; background: #ffc107; 
-                                        color: #212529; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.9rem;'>
+                                        color: #0d1117; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.9rem;'>
                                         {row['Skor']:.0f}%</span>
                                     </h4>
-                                    <p style='margin: 0.5rem 0 0 0; color: #856404; font-size: 0.9rem;'>
+                                    <p style='margin: 0.5rem 0 0 0; color: #ffc107; font-size: 0.9rem;'>
                                         ⚠ {row['Keterangan']}
                                     </p>
                                 </div>
@@ -1388,7 +1586,7 @@ try:
                 st.markdown("<br>", unsafe_allow_html=True)
                 
                 # Daftar desa di zona ini
-                with st.expander(f"📍 Lihat Daftar Desa di Zona {zona_selected + 1} ({profile['jumlah_desa']} desa)", expanded=False):
+                with st.expander(f"Lihat Daftar Desa di Zona {zona_selected + 1} ({profile['jumlah_desa']} desa)", expanded=False):
                     desa_zona = df_hasil[df_hasil['cluster'] == zona_selected][['kecamatan', 'desa']].sort_values(['kecamatan', 'desa'])
                     
                     for kecamatan in sorted(desa_zona['kecamatan'].unique()):
@@ -1401,10 +1599,10 @@ try:
                 # Catatan penting
                 st.markdown("<br>", unsafe_allow_html=True)
                 st.markdown("""
-                <div style='background: #e7f3ff; border-left: 4px solid #2196F3; 
+                <div style='background: #1a2734; border-left: 4px solid #58a6ff; 
                             padding: 1rem; border-radius: 6px;'>
-                    <h4 style='margin: 0 0 0.5rem 0; color: #1976D2;'>📌 Catatan Penting</h4>
-                    <ul style='margin: 0; color: #1565C0; font-size: 0.9rem;'>
+                    <h4 style='margin: 0 0 0.5rem 0; color: #58a6ff;'>📌 Catatan Penting</h4>
+                    <ul style='margin: 0; color: #c9d1d9; font-size: 0.9rem;'>
                         <li>Skor kesesuaian dihitung dari: <b>pH (25%)</b>, <b>N (20%)</b>, <b>C-Organik (15%)</b>, <b>Curah Hujan (25%)</b>, <b>Temperatur (15%)</b></li>
                         <li>Tanaman dengan skor ≥80% <b>sangat direkomendasikan</b> untuk zona tersebut</li>
                         <li>Lakukan <b>uji coba skala kecil</b> sebelum implementasi luas</li>
@@ -1433,7 +1631,7 @@ try:
         st.markdown("<br>", unsafe_allow_html=True)
         
         # Preset nilai berdasarkan zona yang ada
-        st.markdown("#### 🎯 Gunakan Preset atau Input Manual")
+        st.markdown("#### Gunakan Preset atau Input Manual")
         
         preset_options = {
             "Input Manual": None,
@@ -1506,18 +1704,42 @@ try:
                                help="Ketinggian dari permukaan laut")
         
         st.markdown("<br>", unsafe_allow_html=True)
+
         
         col1, col2, col3 = st.columns([1, 1, 1])
         with col2:
             predict_button = st.button("🔍 Analisis Zona", type="primary", use_container_width=True)
         
         if predict_button:
-            zona_id, zona_label, strength = prediksi_zona_baru(
-                model, scaler, pH, c_organik, n, p, k, curah_hujan, temp, penyinaran, elevasi
-            )
+            with st.spinner("Menganalisis karakteristik lokasi..."):
+                zona_id, zona_label, strength = prediksi_zona_baru(
+                    model, scaler, pH, c_organik, n, p, k, curah_hujan, temp, penyinaran, elevasi
+                )
             
             st.markdown("<br>", unsafe_allow_html=True)
-            st.markdown("### 🎯 Hasil Prediksi")
+            st.markdown("### Hasil Prediksi")
+            
+            # Debug info: Tampilkan 5 desa terdekat
+            with st.expander("🔍 Debug: Lihat Analisis Detail"):
+                df_hasil_debug = pd.read_csv('Hasil_Zonasi_Agroekologi_Pamekasan.csv')
+                fitur_cols = ['pH', 'C_Organik_persen', 'N_ppm', 'P_ppm', 'K_ppm',
+                             'Curah_Hujan_mm_per_bulan', 'Temp_C', 'Penyinaran_jam_per_hari', 'Elevasi_m']
+                
+                input_data = np.array([[pH, c_organik, n, p, k, curah_hujan, temp, penyinaran, elevasi]])
+                input_scaled = scaler.transform(input_data)
+                
+                X_train = df_hasil_debug[fitur_cols].values
+                X_train_scaled = scaler.transform(X_train)
+                
+                distances = euclidean_distances(input_scaled, X_train_scaled)[0]
+                nearest_indices = np.argsort(distances)[:5]
+                
+                st.markdown("**5 Desa Terdekat (berdasarkan karakteristik):**")
+                for i, idx in enumerate(nearest_indices, 1):
+                    desa_row = df_hasil_debug.iloc[idx]
+                    zona_desa = desa_row['cluster']
+                    zona_label_desa = 'Noise' if zona_desa == -1 else f'Zona {int(zona_desa) + 1}'
+                    st.write(f"{i}. **{desa_row['desa']}** ({zona_label_desa}) - Jarak: {distances[idx]:.4f}")
             
             col1, col2 = st.columns([2, 1])
             
@@ -1526,7 +1748,7 @@ try:
                     st.markdown("""
                     <div style='background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
                                 padding: 2rem; border-radius: 12px; color: white;'>
-                        <h2 style='margin: 0;'>⚠️ Outlier Terdeteksi</h2>
+                        <h2 style='margin: 0;'>Outlier Terdeteksi</h2>
                         <p style='margin: 0.5rem 0 0 0; font-size: 1.1rem;'>
                         Lokasi ini memiliki karakteristik yang unik dan tidak masuk ke zona manapun.
                         Pertimbangkan untuk analisis lebih lanjut.
@@ -1537,7 +1759,7 @@ try:
                     st.markdown(f"""
                     <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
                                 padding: 2rem; border-radius: 12px; color: white;'>
-                        <h2 style='margin: 0;'>✅ {zona_label}</h2>
+                        <h2 style='margin: 0;'>{zona_label}</h2>
                     """, unsafe_allow_html=True)
                     
                     if zona_id in zona_profiles:
@@ -1557,16 +1779,16 @@ try:
             
             with col2:
                 st.markdown(f"""
-                <div style='background: white; padding: 1.5rem; border-radius: 10px; 
-                            border: 2px solid #e2e8f0; text-align: center;'>
-                    <p style='margin: 0; color: #718096; font-size: 0.9rem;'>Tingkat Keyakinan</p>
-                    <h1 style='margin: 0.5rem 0; color: #2d3748; font-size: 3rem;'>{strength:.1%}</h1>
+                <div style='background: #161b22; padding: 1.5rem; border-radius: 10px; 
+                            border: 2px solid #30363d; text-align: center;'>
+                    <p style='margin: 0; color: #8b949e; font-size: 0.9rem;'>Tingkat Keyakinan</p>
+                    <h1 style='margin: 0.5rem 0; color: #e6edf3; font-size: 3rem;'>{strength:.1%}</h1>
                 """, unsafe_allow_html=True)
                 
                 if strength > 0.7:
-                    st.markdown("<p style='margin: 0; color: #38a169; font-weight: 600;'>Sangat Tinggi ✓</p>", unsafe_allow_html=True)
+                    st.markdown("<p style='margin: 0; color: #4caf50; font-weight: 600;'>Sangat Tinggi ✓</p>", unsafe_allow_html=True)
                 elif strength > 0.5:
-                    st.markdown("<p style='margin: 0; color: #3182ce; font-weight: 600;'>Tinggi</p>", unsafe_allow_html=True)
+                    st.markdown("<p style='margin: 0; color: #58a6ff; font-weight: 600;'>Tinggi</p>", unsafe_allow_html=True)
                 elif strength > 0.3:
                     st.markdown("<p style='margin: 0; color: #dd6b20; font-weight: 600;'>Sedang</p>", unsafe_allow_html=True)
                 else:
@@ -1577,7 +1799,7 @@ try:
             # Perbandingan dengan rata-rata zona
             if zona_id != -1 and zona_id in zona_profiles:
                 st.markdown("<br><br>", unsafe_allow_html=True)
-                st.markdown("#### 📊 Perbandingan dengan Karakteristik Zona")
+                st.markdown("#### Perbandingan dengan Karakteristik Zona")
                 st.caption("Membandingkan input Anda dengan nilai rata-rata zona yang diprediksi")
                 
                 zona_data = df_hasil[df_hasil['cluster'] == zona_id]
@@ -1612,6 +1834,365 @@ try:
                     use_container_width=True
                 )
     
+    # ==================== UPLOAD DATA GEE ====================
+    elif menu == "Upload Data GEE":
+        st.markdown('<h2 class="section-header">Upload & Analisis Data GEE</h2>', unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="info-box">
+            <h4>Upload Data dari Google Earth Engine</h4>
+            <p>Upload file CSV hasil export dari GEE dengan format yang sama seperti data training. 
+            File harus memiliki kolom: <code>kecamatan, desa, lat, lon, tahun, pH, N_ppm, P_ppm, K_ppm, 
+            C_Organik_persen, Curah_Hujan_mm_per_bulan, Temp_C, Penyinaran_jam_per_hari, Elevasi_m</code></p>
+            <p><b>Catatan:</b> Data akan diproses menggunakan model HDBSCAN yang sudah dilatih untuk 
+            mengidentifikasi zona agroekologi.</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Upload file
+        uploaded_file = st.file_uploader(
+            "Pilih file CSV dari GEE",
+            type=['csv'],
+            help="Upload file CSV dengan format yang sesuai"
+        )
+        
+        if uploaded_file is not None:
+            try:
+                # Baca file
+                df_upload = pd.read_csv(uploaded_file)
+                
+                # Validasi kolom yang diperlukan
+                required_cols = ['kecamatan', 'desa', 'lat', 'lon', 'tahun', 'pH', 'N_ppm', 'P_ppm', 
+                               'K_ppm', 'C_Organik_persen', 'Curah_Hujan_mm_per_bulan', 'Temp_C', 
+                               'Penyinaran_jam_per_hari', 'Elevasi_m']
+                
+                missing_cols = [col for col in required_cols if col not in df_upload.columns]
+                
+                if missing_cols:
+                    st.error(f"Kolom yang hilang: {', '.join(missing_cols)}")
+                    st.info("Kolom yang diperlukan: " + ", ".join(required_cols))
+                else:
+                    st.success(f"File berhasil diupload! Total {len(df_upload)} baris data")
+                    
+                    # Tampilkan preview data
+                    with st.expander("Preview Data (5 baris pertama)"):
+                        st.dataframe(df_upload.head(), use_container_width=True)
+                    
+                    # Info dataset
+                    col1, col2, col3, col4 = st.columns(4)
+                    with col1:
+                        st.metric("Total Baris", len(df_upload))
+                    with col2:
+                        st.metric("Jumlah Desa", df_upload['desa'].nunique())
+                    with col3:
+                        st.metric("Jumlah Kecamatan", df_upload['kecamatan'].nunique())
+                    with col4:
+                        tahun_range = f"{df_upload['tahun'].min()}-{df_upload['tahun'].max()}"
+                        st.metric("Periode Tahun", tahun_range)
+                    
+                    st.markdown("---")
+                    
+                    # Opsi preprocessing
+                    st.markdown('<h3 class="section-header">Konfigurasi Preprocessing</h3>', unsafe_allow_html=True)
+                    
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        aggregate_method = st.selectbox(
+                            "Metode Agregasi Multi-Temporal",
+                            ["mean", "median"],
+                            help="Metode untuk mengagregasi data multi-tahun menjadi satu nilai per desa"
+                        )
+                    with col2:
+                        drop_na = st.checkbox(
+                            "Hapus baris dengan missing values",
+                            value=True,
+                            help="Drop baris yang memiliki nilai kosong (NaN)"
+                        )
+                    
+                    # Tombol proses
+                    if st.button("Proses & Analisis Data", type="primary", use_container_width=True):
+                        with st.spinner("Memproses data..."):
+                            try:
+                                # 1. Drop missing values jika diminta
+                                if drop_na:
+                                    df_processed = df_upload.dropna()
+                                    if len(df_processed) < len(df_upload):
+                                        st.warning(f"{len(df_upload) - len(df_processed)} baris dengan missing values dihapus")
+                                else:
+                                    df_processed = df_upload.copy()
+                                
+                                # 2. Agregasi temporal
+                                fitur_cols = ['pH', 'C_Organik_persen', 'N_ppm', 'P_ppm', 'K_ppm',
+                                             'Curah_Hujan_mm_per_bulan', 'Temp_C', 'Penyinaran_jam_per_hari', 'Elevasi_m']
+                                
+                                group_cols = ['kecamatan', 'desa', 'lat', 'lon']
+                                
+                                if aggregate_method == "mean":
+                                    df_agg = df_processed.groupby(group_cols)[fitur_cols].mean().reset_index()
+                                else:
+                                    df_agg = df_processed.groupby(group_cols)[fitur_cols].median().reset_index()
+                                
+                                st.success(f"Data diagregasi: {len(df_agg)} desa unik")
+                                
+                                # 3. Normalisasi menggunakan scaler yang sudah ada
+                                X = df_agg[fitur_cols].values
+                                X_scaled = scaler.transform(X)
+                                
+                                # 4. Prediksi cluster
+                                st.info("Melakukan clustering...")
+                                labels = model.fit_predict(X_scaled)
+                                
+                                # Tambahkan hasil ke dataframe
+                                df_agg['cluster'] = labels
+                                df_agg['zona_agroekologi'] = df_agg['cluster'].apply(
+                                    lambda x: 'Noise/Outlier' if x == -1 else f'Zona {x + 1}'
+                                )
+                                
+                                # 5. Hitung statistik zona
+                                st.markdown("---")
+                                st.markdown('<h3 class="section-header">Hasil Clustering</h3>', unsafe_allow_html=True)
+                                
+                                n_clusters = len(set(labels)) - (1 if -1 in labels else 0)
+                                n_noise = list(labels).count(-1)
+                                
+                                col1, col2, col3, col4 = st.columns(4)
+                                with col1:
+                                    st.metric("Jumlah Zona", n_clusters)
+                                with col2:
+                                    st.metric("Desa Terklaster", len(df_agg) - n_noise)
+                                with col3:
+                                    st.metric("Noise/Outlier", n_noise)
+                                with col4:
+                                    noise_pct = (n_noise / len(df_agg)) * 100
+                                    st.metric("% Noise", f"{noise_pct:.1f}%")
+                                
+                                # 6. Distribusi zona
+                                st.markdown("**Distribusi Desa per Zona:**")
+                                zona_counts = df_agg['zona_agroekologi'].value_counts().sort_index()
+                                
+                                col1, col2 = st.columns([1, 2])
+                                with col1:
+                                    for zona, count in zona_counts.items():
+                                        pct = (count / len(df_agg)) * 100
+                                        st.write(f"**{zona}:** {count} desa ({pct:.1f}%)")
+                                
+                                with col2:
+                                    # Pie chart distribusi
+                                    fig_pie = px.pie(
+                                        values=zona_counts.values,
+                                        names=zona_counts.index,
+                                        title="Distribusi Zona",
+                                        color_discrete_sequence=px.colors.qualitative.Set3
+                                    )
+                                    fig_pie.update_traces(textposition='inside', textinfo='percent+label')
+                                    st.plotly_chart(fig_pie, use_container_width=True)
+                                
+                                # 7. Peta hasil clustering
+                                st.markdown("---")
+                                st.markdown('<h3 class="section-header">Peta Zona Hasil Analisis</h3>', unsafe_allow_html=True)
+                                
+                                # Color mapping
+                                zona_colors = {
+                                    'Zona 1': '#1f77b4',
+                                    'Zona 2': '#ff7f0e', 
+                                    'Zona 3': '#2ca02c',
+                                    'Zona 4': '#d62728',
+                                    'Zona 5': '#9467bd',
+                                    'Noise/Outlier': '#7f7f7f'
+                                }
+                                
+                                df_agg['color'] = df_agg['zona_agroekologi'].map(zona_colors)
+                                
+                                # Buat hover text
+                                df_agg['hover_text'] = (
+                                    '<b>' + df_agg['desa'] + '</b><br>' +
+                                    'Kecamatan: ' + df_agg['kecamatan'] + '<br>' +
+                                    'Zona: ' + df_agg['zona_agroekologi'] + '<br>' +
+                                    'pH: ' + df_agg['pH'].round(2).astype(str) + '<br>' +
+                                    'N: ' + df_agg['N_ppm'].round(0).astype(str) + ' ppm<br>' +
+                                    'CH: ' + df_agg['Curah_Hujan_mm_per_bulan'].round(0).astype(str) + ' mm/bln<br>' +
+                                    'Temp: ' + df_agg['Temp_C'].round(1).astype(str) + ' °C<br>' +
+                                    'Elevasi: ' + df_agg['Elevasi_m'].round(0).astype(str) + ' m'
+                                )
+                                
+                                # Plotly map
+                                fig_map = px.scatter_mapbox(
+                                    df_agg,
+                                    lat='lat',
+                                    lon='lon',
+                                    color='zona_agroekologi',
+                                    color_discrete_map=zona_colors,
+                                    hover_name='desa',
+                                    hover_data={
+                                        'lat': False,
+                                        'lon': False,
+                                        'zona_agroekologi': True,
+                                        'kecamatan': True,
+                                        'pH': ':.2f',
+                                        'N_ppm': ':.0f',
+                                        'Curah_Hujan_mm_per_bulan': ':.0f',
+                                        'Temp_C': ':.1f',
+                                        'Elevasi_m': ':.0f',
+                                        'color': False
+                                    },
+                                    zoom=10,
+                                    height=600,
+                                    title="Peta Distribusi Zona Agroekologi"
+                                )
+                                
+                                fig_map.update_layout(
+                                    mapbox_style="open-street-map",
+                                    margin={"r":0,"t":40,"l":0,"b":0},
+                                    paper_bgcolor='rgba(0,0,0,0)',
+                                    plot_bgcolor='rgba(0,0,0,0)',
+                                    font=dict(color='#c9d1d9'),
+                                    title_font_color='#e6edf3'
+                                )
+                                
+                                st.plotly_chart(fig_map, use_container_width=True)
+                                
+                                # 8. Tabel hasil lengkap
+                                st.markdown("---")
+                                st.markdown('<h3 class="section-header">Tabel Hasil Lengkap</h3>', unsafe_allow_html=True)
+                                
+                                # Pilih kolom untuk ditampilkan
+                                display_cols = ['kecamatan', 'desa', 'zona_agroekologi', 'pH', 'N_ppm', 'P_ppm', 'K_ppm',
+                                              'C_Organik_persen', 'Curah_Hujan_mm_per_bulan', 'Temp_C', 'Elevasi_m']
+                                
+                                st.dataframe(
+                                    df_agg[display_cols].sort_values(['zona_agroekologi', 'desa']),
+                                    use_container_width=True,
+                                    height=400
+                                )
+                                
+                                # 9. Statistik per zona
+                                st.markdown("---")
+                                st.markdown('<h3 class="section-header">Statistik Karakteristik per Zona</h3>', unsafe_allow_html=True)
+                                
+                                # Filter hanya zona (exclude noise)
+                                df_zones = df_agg[df_agg['cluster'] != -1].copy()
+                                
+                                if len(df_zones) > 0:
+                                    zona_stats = df_zones.groupby('zona_agroekologi')[fitur_cols].mean()
+                                    
+                                    st.dataframe(
+                                        zona_stats.style.format('{:.2f}').background_gradient(cmap='YlGnBu'),
+                                        use_container_width=True
+                                    )
+                                    
+                                    # Radar chart perbandingan zona
+                                    if len(zona_stats) > 1:
+                                        st.markdown("**Perbandingan Karakteristik Zona (Normalized):**")
+                                        
+                                        # Normalisasi untuk radar chart
+                                        from sklearn.preprocessing import MinMaxScaler
+                                        scaler_viz = MinMaxScaler()
+                                        zona_stats_norm = pd.DataFrame(
+                                            scaler_viz.fit_transform(zona_stats),
+                                            columns=zona_stats.columns,
+                                            index=zona_stats.index
+                                        )
+                                        
+                                        fig_radar = go.Figure()
+                                        
+                                        for zona in zona_stats_norm.index:
+                                            fig_radar.add_trace(go.Scatterpolar(
+                                                r=zona_stats_norm.loc[zona].values.tolist(),
+                                                theta=zona_stats_norm.columns.tolist(),
+                                                fill='toself',
+                                                name=zona
+                                            ))
+                                        
+                                        fig_radar.update_layout(
+                                            polar=dict(radialaxis=dict(visible=True, range=[0, 1])),
+                                            showlegend=True,
+                                            title="Radar Chart Karakteristik per Zona",
+                                            height=500
+                                        )
+                                        
+                                        st.plotly_chart(fig_radar, use_container_width=True)
+                                
+                                # 10. Download hasil
+                                st.markdown("---")
+                                st.markdown('<h3 class="section-header">Download Hasil</h3>', unsafe_allow_html=True)
+                                
+                                # Siapkan file download
+                                csv_result = df_agg.to_csv(index=False)
+                                
+                                col1, col2 = st.columns(2)
+                                with col1:
+                                    st.download_button(
+                                        label="Download Hasil Zonasi (CSV)",
+                                        data=csv_result,
+                                        file_name=f"hasil_zonasi_{uploaded_file.name}",
+                                        mime="text/csv",
+                                        use_container_width=True
+                                    )
+                                
+                                with col2:
+                                    # Summary JSON
+                                    summary = {
+                                        "total_desa": len(df_agg),
+                                        "jumlah_zona": n_clusters,
+                                        "noise": n_noise,
+                                        "zona_distribusi": zona_counts.to_dict(),
+                                        "aggregate_method": aggregate_method
+                                    }
+                                    st.download_button(
+                                        label="Download Summary (JSON)",
+                                        data=json.dumps(summary, indent=2),
+                                        file_name=f"summary_zonasi_{uploaded_file.name.replace('.csv', '.json')}",
+                                        mime="application/json",
+                                        use_container_width=True
+                                    )
+                                
+                                st.success("Analisis selesai! Anda dapat mendownload hasil di atas.")
+                                
+                            except Exception as e:
+                                st.error(f"Terjadi kesalahan saat memproses: {str(e)}")
+                                st.exception(e)
+            
+            except Exception as e:
+                st.error(f"Gagal membaca file: {str(e)}")
+                st.info("Pastikan file adalah CSV dengan encoding UTF-8")
+        
+        else:
+            # Tampilkan template format CSV
+            st.markdown("---")
+            st.markdown('<h3 class="section-header">Template Format CSV</h3>', unsafe_allow_html=True)
+            st.markdown("""
+            File CSV harus memiliki kolom berikut (sesuai urutan atau dengan header yang tepat):
+            """)
+            
+            template_data = {
+                'kecamatan': ['Tlanakan', 'Tlanakan'],
+                'desa': ['Dabuan', 'Terrak'],
+                'lat': [-7.197528, -7.182909],
+                'lon': [113.512889, 113.528417],
+                'tahun': [2014, 2014],
+                'pH': [6.2, 6.5],
+                'N_ppm': [25000, 26500],
+                'P_ppm': [800, 850],
+                'K_ppm': [1200, 1300],
+                'C_Organik_persen': [2.5, 2.8],
+                'Curah_Hujan_mm_per_bulan': [120, 125],
+                'Temp_C': [27.5, 27.4],
+                'Penyinaran_jam_per_hari': [11.2, 11.3],
+                'Elevasi_m': [22, 56]
+            }
+            
+            df_template = pd.DataFrame(template_data)
+            st.dataframe(df_template, use_container_width=True)
+            
+            # Download template
+            csv_template = df_template.to_csv(index=False)
+            st.download_button(
+                label="Download Template CSV",
+                data=csv_template,
+                file_name="template_data_gee.csv",
+                mime="text/csv"
+            )
+    
     # Footer
     st.markdown("<br><br>", unsafe_allow_html=True)
     st.markdown("""
@@ -1629,7 +2210,7 @@ try:
 
 except FileNotFoundError as e:
     st.error(f"""
-    ❌ File tidak ditemukan: {e}
+    File tidak ditemukan: {e}
     
     Pastikan file-file berikut ada di direktori yang sama:
     - Hasil_Zonasi_Agroekologi_Pamekasan.csv
@@ -1639,5 +2220,5 @@ except FileNotFoundError as e:
     - scaler_zonasi.pkl
     """)
 except Exception as e:
-    st.error(f"❌ Terjadi kesalahan: {e}")
+    st.error(f"Terjadi kesalahan: {e}")
     st.exception(e)
